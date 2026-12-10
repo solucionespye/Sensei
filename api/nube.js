@@ -20,13 +20,40 @@ async function mkcol(url) {
   // 201 creada; 405 (o 301/409 según el servidor) si ya existe
   if (r.status === 401 || r.status === 403) throw err(502, "digi_acceso", "Digi Storage rechazó las credenciales. Revisa DIGI_USER y DIGI_PASS en Vercel.");
   if (r.status >= 500) throw err(502, "digi", "Digi Storage no responde ahora mismo.");
+  if (![200, 201, 204, 301, 302, 405].includes(r.status)) {
+    console.error("Digi MKCOL", url, r.status);
+    throw err(502, "digi_ruta", `Digi Storage no deja crear la carpeta (código ${r.status}). Revisa DIGI_WEBDAV_URL.`);
+  }
   listos.add(url);
 }
 function nombreOk(n) {
   return typeof n === "string" && /^[A-Za-z0-9_.\-]{3,120}$/.test(n) && !n.includes("..");
 }
 
+
+// Diagnóstico: abre /api/nube?probar=1 en el navegador. Solo devuelve códigos HTTP y nombres de carpetas del servidor, nunca claves.
+async function probar() {
+  const hosts = [process.env.DIGI_WEBDAV_URL, "https://digistorage.es/dav", "https://app.koofr.net/dav", "https://app.koofr.net/dav/Koofr", "https://app.koofr.net/dav/Digi%20Storage"]
+    .filter(Boolean).map((h) => h.replace(/\/+$/, "")).filter((h, i, a) => a.indexOf(h) === i);
+  const out = [];
+  for (const h of hosts) {
+    try {
+      const r = await fetch(h + "/", { method: "PROPFIND", headers: cab({ Depth: "1" }), signal: AbortSignal.timeout(8000) });
+      const t = (await r.text()).slice(0, 20000);
+      const hrefs = [...t.matchAll(/<[^>]*href[^>]*>([^<]+)</gi)].map((m) => decodeURIComponent(m[1])).slice(0, 8);
+      out.push({ url: h, codigo: r.status, contenido: hrefs });
+    } catch (e) {
+      out.push({ url: h, error: String((e && e.message) || e) });
+    }
+  }
+  return out;
+}
+
 module.exports = async (req, res) => {
+  if (req.method === "GET" && req.query && req.query.probar) {
+    try { return res.status(200).json({ configurada: process.env.DIGI_WEBDAV_URL || null, pruebas: await probar() }); }
+    catch (e) { return fallo(res, e); }
+  }
   try {
     const uid = await usuario(req);
     const dir = base() + "/" + encodeURIComponent(uid);
@@ -57,7 +84,10 @@ module.exports = async (req, res) => {
     await mkcol(dir);
     const r = await fetch(dir + "/" + b.nombre, { method: "PUT", headers: cab({ "Content-Type": "text/plain" }), body: b.datos });
     if (r.status === 401 || r.status === 403) throw err(502, "digi_acceso", "Digi Storage rechazó las credenciales.");
-    if (!r.ok) throw err(502, "digi", "Digi Storage no guardó el archivo.");
+    if (!r.ok) {
+      console.error("Digi PUT", dir, r.status);
+      throw err(502, "digi", `Digi Storage no guardó el archivo (código ${r.status}).`);
+    }
     res.status(200).json({ ok: true });
   } catch (e) {
     fallo(res, e);

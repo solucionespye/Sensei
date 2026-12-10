@@ -1,4 +1,4 @@
-SENSEI v19 (PWA + Vercel + Supabase + Gemini)
+SENSEI v21 (PWA + Vercel + Supabase + Gemini)
 
 CONTENIDO
 - index.html, sw.js, manifest.webmanifest, iconos: la app.
@@ -14,7 +14,7 @@ CONTENIDO
 PASOS RESUMIDOS (la guía completa está en guia-instalacion-sensei.zip)
 1. Sube el CONTENIDO de esta carpeta a un repositorio de GitHub (index.html en la raíz, con la carpeta api).
 2. Supabase: ejecuta supabase.sql, crea los usuarios en Authentication > Users (Auto Confirm User) y desactiva "Allow new users to sign up".
-3. Vercel: importa el repositorio (Framework: Other) y crea las variables GEMINI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_KEY. Opcionales: IA_MAX_DIA (por defecto 40) y GEMINI_MODEL (por defecto gemini-2.5-flash).
+3. Vercel: importa el repositorio (Framework: Other) y crea las variables GEMINI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_KEY. Opcionales: IA_MAX_DIA (por defecto 40) y GEMINI_MODEL (opcional: si no lo pones, la app busca sola el modelo Flash más nuevo disponible).
    Para Digi Storage: DIGI_WEBDAV_URL, DIGI_USER y DIGI_PASS (contraseña de aplicación) y, opcional, DIGI_CARPETA (por defecto Sensei). Después, Redeploy.
 
 QUÉ INCLUYE LA APP
@@ -28,7 +28,7 @@ QUÉ INCLUYE LA APP
 - Botón "Instalar app".
 
 AL ACTUALIZAR
-Cambia el número de versión en sw.js (sensei-v19 -> sensei-v20) para que los móviles recojan los cambios.
+Cambia el número de versión en sw.js (sensei-v21 -> sensei-v22) para que los móviles recojan los cambios.
 
 LIMITACIONES CONOCIDAS
 - Cada archivo de Digi pesa como máximo unos 3 MB. Una nota de voz más larga se queda solo en el dispositivo.
