@@ -295,7 +295,7 @@ function syncPull(){
 function cuentaHTML(){
   var h='<div class="row"><button onclick="V.view=\'stats\';go()">Estadísticas</button><button onclick="V.view=\'cuenta\';go()">Cuenta</button></div>';
   if(SESS)h+='<div class="stat"><span>'+esc(SESS.email||"Cuenta")+'</span><b id="syncst">'+syncTxt()+'</b></div><div class="row"><button onclick="cloudOut()">Cerrar sesión</button></div>';
-  else if(CFG)h+='<div class="row"><button onclick="S.user=null;save();go()">Iniciar sesión para sincronizar</button></div>';
+  else h+='<div class="row">'+(CFG?'<button onclick="S.user=null;save();go()">Iniciar sesión para sincronizar</button>':'<button onclick="S.user=null;save();go()">Salir</button>')+'</div>';
   return h;
 }
 function loginHTML(){
@@ -374,7 +374,7 @@ function cuentaPage(){
     h+='<p class="mut">La IA solo usa tus apuntes. El límite diario lo fija quien administra la app.</p>';
   }else{
     h+='<p class="mut">'+(S.user?'Estás usando la app sin cuenta: tus datos se guardan solo en este dispositivo y la IA no está disponible.':'')+'</p>';
-    if(CFG)h+='<div class="row"><button class="pri" onclick="S.user=null;save();go()">Iniciar sesión</button></div>';
+    h+='<div class="row"><button class="pri" onclick="S.user=null;save();go()">'+(CFG?'Iniciar sesión':'Salir')+'</button></div>';
   }
   return h+instHTML()+'</div>';
 }
@@ -409,7 +409,7 @@ function render(){
   var f=curF();
   document.documentElement.style.setProperty("--ac","#80CBC4");
   if(f){renderFolder(a,f);return}
-  var h='<div class="row" style="justify-content:space-between"><input id="studio" value="'+esc(S.studio)+'" style="font-size:24px;font-weight:600;border-color:transparent;background:transparent;padding-left:0" onchange="S.studio=this.value;save()" aria-label="Nombre del estudio"></div>';
+  var h='<div class="row" style="justify-content:space-between"><input id="studio" value="'+esc(S.studio)+'" style="font-size:24px;font-weight:600;border-color:transparent;background:transparent;padding-left:0" onchange="S.studio=this.value;save()" aria-label="Nombre del estudio"><button onclick="'+(SESS?"cloudOut()":"S.user=null;save();go()")+'">'+(SESS?"Cerrar sesión":"Salir")+'</button></div>';
   if(!S.folders.length)h+='<p class="mut">Aún no hay carpetas. Crea la primera abajo, por ejemplo “Primer curso”.</p>';
   h+='<div class="grid">';S.folders.forEach(function(f){if(V.ui.ren===f.id){h+='<div class="tile"><input id="rn" data-id="'+f.id+'" value="'+esc(f.name)+'" onblur="rename(this.dataset.id,this.value)" onkeydown="if(event.keyCode==13)this.blur()"></div>';return}h+='<button class="tile" data-id="'+f.id+'" onpointerdown="hold(this.dataset.id)" onpointerup="rel()" onpointerleave="rel()" onpointercancel="rel()" oncontextmenu="return false" onclick="if(HF){HF=false;return}V.folder=\''+f.id+'\';go()"><span>'+esc(f.name)+'</span></button>'});h+='</div>';
   h+=instHTML()+cuentaHTML();

@@ -1,4 +1,4 @@
-SENSEI v9 (PWA + Vercel + Supabase + Gemini)
+SENSEI v10 (PWA + Vercel + Supabase + Gemini)
 
 CONTENIDO
 - index.html, sw.js, manifest.webmanifest, iconos: la app.
@@ -16,7 +16,7 @@ PASOS RESUMIDOS (la guía completa está en guia-instalacion-sensei.zip)
    Para Digi Storage: DIGI_WEBDAV_URL, DIGI_USER y DIGI_PASS (contraseña de aplicación) y, opcional, DIGI_CARPETA (por defecto Sensei). Después, Redeploy.
 
 QUÉ INCLUYE LA APP
-- Inicio de sesión con correo y contraseña (cuentas creadas por ti en Supabase). Cerrar sesión en el inicio y en Cuenta. Cambiar contraseña en Cuenta.
+- Inicio de sesión con correo y contraseña (cuentas creadas por ti en Supabase). Botón de cerrar sesión (o Salir, si usas la app sin cuenta) arriba en el inicio, abajo en el inicio y en Cuenta. Cambiar contraseña en Cuenta.
 - Sincronización entre dispositivos. Las imágenes del juego y las notas de voz se guardan en tu Digi Storage (carpeta Sensei, una subcarpeta por usuario) y se recuperan en los demás dispositivos. Sin las variables de Digi, se quedan solo en cada dispositivo.
 - Subida de PDF, DOCX, TXT y MD: se extrae el texto y se guarda. Si hay sesión y el original pesa 20 MB o menos, también se guarda en Supabase Storage.
 - Test con IA: botón "Generar con IA" (5, 8 o 10 preguntas; nivel básico, universitario o avanzado, en Cuenta). La opción de copiar y pegar sigue disponible.
@@ -25,7 +25,7 @@ QUÉ INCLUYE LA APP
 - Botón "Instalar app".
 
 AL ACTUALIZAR
-Cambia el número de versión en sw.js (sensei-v9 -> sensei-v10) para que los móviles recojan los cambios.
+Cambia el número de versión en sw.js (sensei-v10 -> sensei-v11) para que los móviles recojan los cambios.
 
 LIMITACIONES CONOCIDAS
 - Cada archivo de Digi pesa como máximo unos 3 MB. Una nota de voz más larga se queda solo en el dispositivo.
