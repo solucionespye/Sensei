@@ -1,4 +1,4 @@
-const CACHE="sensei-v21";
+const CACHE="sensei-v22";
 const SHELL=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 // Solo se guarda en caché la propia app, las fuentes y las librerías de lectura de archivos.
 // Las llamadas a /api y a Supabase (datos del usuario) nunca se cachean.
