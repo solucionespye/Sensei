@@ -70,6 +70,35 @@ function leerJSON(t) {
   }
 }
 
+
+// Pregunta a Google qué modelos Flash existen ahora mismo (los nombres cambian y los viejos se retiran).
+let modelosCache = null;
+async function modelosDisponibles() {
+  if (modelosCache && Date.now() - modelosCache.t < 3600000) return modelosCache.l;
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+      headers: { "x-goog-api-key": need("GEMINI_API_KEY") },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) return [];
+    const j = await r.json();
+    const lista = (j.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map((m) => String(m.name || "").replace(/^models\//, ""))
+      .map((n) => {
+        const x = /^gemini-(\d+(?:\.\d+)?)-flash(-lite)?(-preview[\w-]*)?$/.exec(n);
+        return x ? { n, v: parseFloat(x[1]), lite: !!x[2], prev: !!x[3] } : null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.prev - b.prev || a.lite - b.lite || b.v - a.v)
+      .map((x) => x.n);
+    modelosCache = { t: Date.now(), l: lista };
+    return lista;
+  } catch (e) {
+    return [];
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -103,13 +132,14 @@ module.exports = async (req, res) => {
     if (usado === -1) throw err(429, "limite_diario", `Has llegado al límite de hoy (${max} generaciones). Mañana podrás seguir.`);
 
     // Prueba el modelo configurado y, si no existe, está saturado o caído, otros modelos Flash
-    const lista = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.0-flash"]
+    const lista = [process.env.GEMINI_MODEL, ...(await modelosDisponibles()).slice(0, 4), "gemini-flash-latest", "gemini-2.5-flash"]
       .filter(Boolean)
       .filter((m, i, arr) => arr.indexOf(m) === i);
     const inicio = Date.now();
-    let g = null, ultimo = "";
+    let g = null, ultimo = "", tried = 0;
     for (const modelo of lista) {
-      if (g && Date.now() - inicio > 35000) break; // la función de Vercel tiene 60 s como máximo
+      if (g && (Date.now() - inicio > 35000 || tried >= 5)) break;
+      tried++; // la función de Vercel tiene 60 s como máximo
       const gen = { temperature: 0.7, responseMimeType: "application/json", maxOutputTokens: 8192 };
       if (/2\.5-flash/.test(modelo)) gen.thinkingConfig = { thinkingBudget: 0 };
       try {
@@ -140,7 +170,7 @@ module.exports = async (req, res) => {
     }
     if (g.status === 429) throw err(429, "limite_ia", "La IA gratuita está saturada o has llegado a su límite. Espera unos minutos.");
     if (g.status === 403 || (g.status === 400 && /api key/i.test(ultimo))) throw err(502, "clave_ia", "La clave de Gemini no es válida o no tiene permiso. Avisa a quien administra la app.");
-    if (!g.ok) throw err(502, "ia", `La IA no respondió bien (código ${g.status}). Inténtalo de nuevo en un momento.`);
+    if (!g.ok) throw err(502, "ia", `La IA no respondió bien (código ${g.status}${ultimo ? ": " + ultimo.slice(0, 120) : ""}). Inténtalo de nuevo en un momento.`);
     const j = await g.json();
     const partes = (((j.candidates || [])[0] || {}).content || {}).parts || [];
     const preguntas = validar(leerJSON(partes.map((p) => p.text || "").join("")), n);
