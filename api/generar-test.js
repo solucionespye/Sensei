@@ -137,8 +137,15 @@ module.exports = async (req, res) => {
       .filter((m, i, arr) => arr.indexOf(m) === i);
     const inicio = Date.now();
     let g = null, ultimo = "", tried = 0;
-    for (const modelo of lista) {
-      if (g && (Date.now() - inicio > 35000 || tried >= 5)) break;
+    // Dos rondas: si todos los modelos están saturados (503/429), espera un momento y reintenta una vez.
+    const intentos = [...lista, ...lista.slice(0, 2)];
+    for (let i = 0; i < intentos.length; i++) {
+      const modelo = intentos[i];
+      if (i >= lista.length) {
+        if (!(g && !g.ok && (g.status === 503 || g.status === 429 || g.status === 504))) break;
+        if (i === lista.length) await new Promise((r) => setTimeout(r, 2500));
+      }
+      if (g && (Date.now() - inicio > 40000 || tried >= 7)) break;
       tried++; // la función de Vercel tiene 60 s como máximo
       const gen = { temperature: 0.7, responseMimeType: "application/json", maxOutputTokens: 8192 };
       if (/2\.5-flash/.test(modelo)) gen.thinkingConfig = { thinkingBudget: 0 };
@@ -170,7 +177,7 @@ module.exports = async (req, res) => {
     }
     if (g.status === 429) throw err(429, "limite_ia", "La IA gratuita está saturada o has llegado a su límite. Espera unos minutos.");
     if (g.status === 403 || (g.status === 400 && /api key/i.test(ultimo))) throw err(502, "clave_ia", "La clave de Gemini no es válida o no tiene permiso. Avisa a quien administra la app.");
-    if (!g.ok) throw err(502, "ia", `La IA no respondió bien (código ${g.status}${ultimo ? ": " + ultimo.slice(0, 120) : ""}). Inténtalo de nuevo en un momento.`);
+    if (!g.ok) throw err(502, "ia", (g.status === 503 || g.status === 504 ? "Google tiene la IA saturada ahora mismo. Vuelve a intentarlo en un minuto." : `La IA no respondió bien (código ${g.status}). Inténtalo de nuevo en un momento.`));
     const j = await g.json();
     const partes = (((j.candidates || [])[0] || {}).content || {}).parts || [];
     const preguntas = validar(leerJSON(partes.map((p) => p.text || "").join("")), n);
