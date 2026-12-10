@@ -5,8 +5,14 @@ const { err, need, usuario, fallo } = require("./_util");
 const MAX = 4000000; // caracteres por archivo (el límite de Vercel es 4,5 MB por petición)
 const listos = new Set();
 
+// Digi Storage guarda tus archivos dentro de /dav/DIGIstorage. Si DIGI_WEBDAV_URL termina en /dav, se añade solo.
+function raizDigi() {
+  let raiz = need("DIGI_WEBDAV_URL").replace(/\/+$/, "");
+  if (/^https?:\/\/digistorage\.es\/dav$/i.test(raiz)) raiz += "/DIGIstorage";
+  return raiz;
+}
 function base() {
-  const raiz = need("DIGI_WEBDAV_URL").replace(/\/+$/, "");
+  const raiz = raizDigi();
   const carpeta = (process.env.DIGI_CARPETA || "Sensei").replace(/[^\w .\-]/g, "");
   return raiz + "/" + encodeURIComponent(carpeta);
 }
@@ -33,8 +39,8 @@ function nombreOk(n) {
 
 // Diagnóstico: abre /api/nube?probar=1 en el navegador. Solo devuelve códigos HTTP y nombres de carpetas del servidor, nunca claves.
 async function probar() {
-  const hosts = [process.env.DIGI_WEBDAV_URL, "https://digistorage.es/dav", "https://app.koofr.net/dav", "https://app.koofr.net/dav/Koofr", "https://app.koofr.net/dav/Digi%20Storage"]
-    .filter(Boolean).map((h) => h.replace(/\/+$/, "")).filter((h, i, a) => a.indexOf(h) === i);
+  const hosts = ["https://digistorage.es/dav", raizDigi()]
+    .map((h) => h.replace(/\/+$/, "")).filter((h, i, a) => a.indexOf(h) === i);
   const out = [];
   for (const h of hosts) {
     try {
@@ -51,7 +57,7 @@ async function probar() {
 
 module.exports = async (req, res) => {
   if (req.method === "GET" && req.query && req.query.probar) {
-    try { return res.status(200).json({ configurada: process.env.DIGI_WEBDAV_URL || null, pruebas: await probar() }); }
+    try { return res.status(200).json({ configurada: raizDigi(), pruebas: await probar() }); }
     catch (e) { return fallo(res, e); }
   }
   try {
