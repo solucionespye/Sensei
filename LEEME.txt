@@ -1,4 +1,4 @@
-SENSEI v18 (PWA + Vercel + Supabase + Gemini)
+SENSEI v19 (PWA + Vercel + Supabase + Gemini)
 
 CONTENIDO
 - index.html, sw.js, manifest.webmanifest, iconos: la app.
@@ -28,7 +28,7 @@ QUÉ INCLUYE LA APP
 - Botón "Instalar app".
 
 AL ACTUALIZAR
-Cambia el número de versión en sw.js (sensei-v18 -> sensei-v19) para que los móviles recojan los cambios.
+Cambia el número de versión en sw.js (sensei-v19 -> sensei-v20) para que los móviles recojan los cambios.
 
 LIMITACIONES CONOCIDAS
 - Cada archivo de Digi pesa como máximo unos 3 MB. Una nota de voz más larga se queda solo en el dispositivo.
