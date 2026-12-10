@@ -102,31 +102,44 @@ module.exports = async (req, res) => {
     const usado = await rl.json();
     if (usado === -1) throw err(429, "limite_diario", `Has llegado al límite de hoy (${max} generaciones). Mañana podrás seguir.`);
 
-    // Prueba el modelo configurado y, si no existe o está caído, otros modelos Flash
-    const lista = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]
+    // Prueba el modelo configurado y, si no existe, está saturado o caído, otros modelos Flash
+    const lista = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.0-flash"]
       .filter(Boolean)
       .filter((m, i, arr) => arr.indexOf(m) === i);
-    let g = null;
+    const inicio = Date.now();
+    let g = null, ultimo = "";
     for (const modelo of lista) {
+      if (g && Date.now() - inicio > 35000) break; // la función de Vercel tiene 60 s como máximo
       const gen = { temperature: 0.7, responseMimeType: "application/json", maxOutputTokens: 8192 };
       if (/2\.5-flash/.test(modelo)) gen.thinkingConfig = { thinkingBudget: 0 };
-      g = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelo) + ":generateContent",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": need("GEMINI_API_KEY") },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SISTEMA }] },
-            contents: [{ role: "user", parts: [{ text: prompt(datos, n, nivel) }] }],
-            generationConfig: gen,
-          }),
-        }
-      );
-      if (g.ok || !(g.status === 404 || g.status >= 500)) break;
-      console.error("Gemini", modelo, g.status, (await g.text()).slice(0, 300));
+      try {
+        g = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelo) + ":generateContent",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": need("GEMINI_API_KEY") },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SISTEMA }] },
+              contents: [{ role: "user", parts: [{ text: prompt(datos, n, nivel) }] }],
+              generationConfig: gen,
+            }),
+            signal: AbortSignal.timeout(20000),
+          }
+        );
+      } catch (e) {
+        if (e && e.status) throw e; // error de configuración (falta la clave)
+        console.error("Gemini", modelo, "sin respuesta:", e && e.message);
+        g = { ok: false, status: 504, text: async () => "timeout" };
+        continue;
+      }
+      if (g.ok) break;
+      ultimo = (await g.text()).slice(0, 300);
+      console.error("Gemini", modelo, g.status, ultimo);
+      // Clave mala: no tiene sentido probar otro modelo. El resto de fallos (404, 429, 5xx, 400 del modelo) sí.
+      if (g.status === 403 || (g.status === 400 && /api key/i.test(ultimo))) break;
     }
     if (g.status === 429) throw err(429, "limite_ia", "La IA gratuita está saturada o has llegado a su límite. Espera unos minutos.");
-    if (g.status === 400 || g.status === 403) throw err(502, "clave_ia", "La clave de Gemini no es válida o no tiene permiso. Avisa a quien administra la app.");
+    if (g.status === 403 || (g.status === 400 && /api key/i.test(ultimo))) throw err(502, "clave_ia", "La clave de Gemini no es válida o no tiene permiso. Avisa a quien administra la app.");
     if (!g.ok) throw err(502, "ia", `La IA no respondió bien (código ${g.status}). Inténtalo de nuevo en un momento.`);
     const j = await g.json();
     const partes = (((j.candidates || [])[0] || {}).content || {}).parts || [];
