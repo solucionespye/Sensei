@@ -1,35 +1,35 @@
-SENSEI - versión instalable (PWA)
+SENSEI v9 (PWA + Vercel + Supabase + Gemini)
 
-1) Sube esta carpeta (o el contenido del zip descomprimido) a un hosting con HTTPS:
-   - Netlify Drop: entra en app.netlify.com/drop y arrastra la carpeta "sensei-pwa". Te da un enlace.
-   - GitHub Pages: sube los archivos a un repositorio y activa Pages.
-2) Abre el enlace en el móvil.
-   - Android (Chrome): menú ⋮ > "Instalar aplicación" o "Añadir a la pantalla de inicio".
-   - iPhone (Safari): botón Compartir > "Añadir a pantalla de inicio".
-3) Se abrirá a pantalla completa, con su icono y también sin conexión.
+CONTENIDO
+- index.html, sw.js, manifest.webmanifest, iconos: la app.
+- api/config.js: da a la app los datos públicos de Supabase.
+- api/generar-test.js: genera preguntas con Gemini (gratis) para quien ha iniciado sesión.
+- api/nube.js: guarda y recupera en Digi Storage (WebDAV) las imágenes del juego y las notas de voz.
+- api/_util.js: utilidades de las funciones.
+- vercel.json: tiempo máximo de las funciones y caché del service worker.
+- supabase.sql: ejecutar una vez en Supabase > SQL Editor.
 
-Notas:
-- Los datos se guardan en ese navegador y en ese dispositivo (no se sincronizan).
-- No envía mensajes reales a Telegram: es una vista previa.
-- Para actualizar la app, sube los archivos nuevos y cambia el número de versión en sw.js (de "sensei-v7" a "sensei-v8", y así sucesivamente).
-- Bot de Telegram: en la pantalla del cuatrimestre, fila "Bot de Telegram", pega la dirección (https) y la clave de tu servicio.
-  El token de Telegram NO va en la app. El servicio del bot debe aceptar peticiones desde la dirección donde alojes la app (CORS).
-- Test: genera las preguntas con la IA de tu dispositivo (Copilot en el portátil, Gemini en el móvil). La app te da las instrucciones para copiar y pegar, y tú pegas de vuelta la respuesta.
+PASOS RESUMIDOS (la guía completa está en guia-instalacion-sensei.zip)
+1. Sube el CONTENIDO de esta carpeta a un repositorio de GitHub (index.html en la raíz, con la carpeta api).
+2. Supabase: ejecuta supabase.sql, crea los usuarios en Authentication > Users (Auto Confirm User) y desactiva "Allow new users to sign up".
+3. Vercel: importa el repositorio (Framework: Other) y crea las variables GEMINI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_KEY. Opcionales: IA_MAX_DIA (por defecto 40) y GEMINI_MODEL (por defecto gemini-2.5-flash).
+   Para Digi Storage: DIGI_WEBDAV_URL, DIGI_USER y DIGI_PASS (contraseña de aplicación) y, opcional, DIGI_CARPETA (por defecto Sensei). Después, Redeploy.
 
-Novedades (v4):
-- GAME: ya no hay botones "Lo sabía / Dudé". Tras contestar solo aparece "Siguiente".
-- Tiempo de respuesta: la app calcula tu tiempo medio por tipo de pregunta (GAME y Test). Si aciertas pero tardas claramente más que tu media (1,4 veces o más, y al menos 2 s de diferencia), se toma como duda: la pregunta vuelve a los 5 minutos con otro planteamiento (otro formato en GAME, otra formulación en Test).
-- Hasta tener 5 respuestas de un tipo no se deduce nada: la media aún no es fiable.
-- Las estadísticas muestran "Tiempo medio" y "Repetidas por duda".
+QUÉ INCLUYE LA APP
+- Inicio de sesión con correo y contraseña (cuentas creadas por ti en Supabase). Cerrar sesión en el inicio y en Cuenta. Cambiar contraseña en Cuenta.
+- Sincronización entre dispositivos. Las imágenes del juego y las notas de voz se guardan en tu Digi Storage (carpeta Sensei, una subcarpeta por usuario) y se recuperan en los demás dispositivos. Sin las variables de Digi, se quedan solo en cada dispositivo.
+- Subida de PDF, DOCX, TXT y MD: se extrae el texto y se guarda. Si hay sesión y el original pesa 20 MB o menos, también se guarda en Supabase Storage.
+- Test con IA: botón "Generar con IA" (5, 8 o 10 preguntas; nivel básico, universitario o avanzado, en Cuenta). La opción de copiar y pegar sigue disponible.
+- Estadísticas: tiempo de estudio (hoy, 7 días, por asignatura), aciertos, tiempo medio de respuesta, preguntas repetidas por duda y uso de la app.
+- GAME sin "Lo sabía / Dudé"; Test, Game y Flash repiten a los 5 minutos lo que contestas más lento de lo normal, con otra formulación.
+- Botón "Instalar app".
 
-Novedades (v5):
-- FLASH: se quitan "Lo sabía / No lo sabía". Tras ver la respuesta solo aparece "Siguiente" y ya no hay contador de aciertos/errores en Flash.
+AL ACTUALIZAR
+Cambia el número de versión en sw.js (sensei-v9 -> sensei-v10) para que los móviles recojan los cambios.
 
-Novedades (v6):
-- FLASH: mide cuánto tardas en pulsar "Mostrar respuesta". Si tardas claramente más que tu media (1,4 veces o más y al menos 2 s de diferencia, con 5 tarjetas de referencia), la tarjeta vuelve a los 5 minutos con otra palabra oculta de la misma frase.
-- Flash muestra "Tiempo medio" y "Repetidas por duda".
-
-Novedades (v7):
-- Icono nuevo: círculo de pincel (enso) con un libro abierto. Archivos icon-192.png, icon-512.png y apple-touch-icon.png.
-- Botón "Instalar app" en la pantalla de acceso y en la de inicio. En Android/Chrome abre el aviso de instalación; en iPhone o si el navegador no lo ofrece, muestra los pasos. Desaparece cuando la app ya está instalada.
-- Si cambias el icono en el futuro: los móviles que ya la tienen instalada pueden tardar en actualizarlo; desinstala y vuelve a instalar.
+LIMITACIONES CONOCIDAS
+- Cada archivo de Digi pesa como máximo unos 3 MB. Una nota de voz más larga se queda solo en el dispositivo.
+- Si borras una imagen o una nota, el archivo ya subido se queda en Digi Storage (ocupa muy poco).
+- Si usas la app a la vez en dos dispositivos, gana lo último guardado; si hay cambios en los dos lados, la app pregunta cuál conservar.
+- Los PDF escaneados (solo imágenes) no tienen texto que extraer.
+- Los límites de la API gratuita de Gemini y el nombre de sus modelos pueden cambiar: revísalos en Google AI Studio.
