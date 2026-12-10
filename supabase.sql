@@ -82,3 +82,14 @@ create policy "apuntes: subir los propios" on storage.objects for insert to auth
   with check (bucket_id = 'apuntes' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "apuntes: borrar los propios" on storage.objects for delete to authenticated
   using (bucket_id = 'apuntes' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 4) Bot de Telegram: copia de horario/avisos que manda la app y marcas de lo ya enviado.
+-- Solo la usa la función /api/bot con la clave de servicio; nadie más tiene acceso.
+create table if not exists public.bot_datos (
+  clave text primary key,
+  datos jsonb,
+  avisos jsonb not null default '{}'::jsonb,
+  actualizado timestamptz not null default now()
+);
+alter table public.bot_datos enable row level security;
+revoke all on public.bot_datos from anon, authenticated;

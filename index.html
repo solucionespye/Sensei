@@ -21,6 +21,22 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 #app{max-width:720px;margin:0 auto;padding:16px 16px 150px}
+/* Menú lateral */
+#tb{display:none;position:fixed;top:0;left:0;right:0;z-index:20;height:calc(48px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 8px 0;background:var(--bg);border-bottom:1px solid var(--line);align-items:center;gap:8px}
+body.mbar #tb{display:flex}
+body.mbar #app{padding-top:64px}
+#tbb{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent;background:transparent;flex:none}
+#tbt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dwv{position:fixed;inset:0;background:rgba(10,14,20,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+#dwv.open{opacity:1;pointer-events:auto}
+#dw{position:fixed;top:0;bottom:0;left:0;width:min(300px,82vw);display:flex;flex-direction:column;gap:4px;background:var(--card);border-right:1px solid var(--line);z-index:41;transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+#dw.open{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
+#dw .dh{padding:4px 8px 14px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+#dw .dh b{display:block;font-size:19px;overflow-wrap:anywhere}
+#dw .di{width:100%;text-align:left;border-color:transparent;background:transparent;padding:12px}
+#dw .di.cur{background:var(--fold);font-weight:600}
+#dw .dsp{flex:1}
+@media (prefers-reduced-motion:reduce){#dw,#dwv{transition:none}}
 h1,h2{font-weight:600;margin:0 0 12px}
 h1{font-size:26px}h2{font-size:19px}
 input,textarea,select,button{font:inherit;color:inherit}
@@ -81,10 +97,10 @@ mark{color:#1d1d1f;border-radius:3px;padding:0 1px}
 .q-sub b{font-size:15px;line-height:1.2;font-weight:800}.q-sub span{font-size:22px;font-weight:800}
 .q-lp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer}
 .q-tt{overflow-x:auto}
-.q-grid{display:grid;grid-template-columns:50px repeat(5,minmax(58px,1fr));gap:4px;min-width:340px}
+.q-grid{display:grid;grid-template-columns:38px repeat(5,minmax(0,1fr));gap:3px;min-width:0}
 .q-dh{font-size:12px;font-weight:800;text-align:center;color:var(--mut);padding:4px 0}
-.q-hr{font-size:11px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;border-radius:8px}
-.q-cell{min-height:54px;border-radius:10px;padding:5px;font-size:10.5px;font-weight:800;line-height:1.15;overflow:hidden;overflow-wrap:anywhere;border:1.5px dashed var(--line)}
+.q-hr{font-size:10.5px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:flex-end;padding-right:4px;border-radius:8px}
+.q-cell{min-height:54px;min-width:0;border-radius:10px;padding:3px 4px;font-size:clamp(8.5px,2.5vw,10.5px);font-weight:800;line-height:1.15;overflow:hidden;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;border:1.5px dashed var(--line)}
 .q-cell.f{border:0}
 .q-cell small{display:block;font-weight:600;opacity:.85;margin-top:2px;font-size:9.5px}
 .q-tg{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px}
@@ -129,6 +145,63 @@ button:disabled{opacity:.4;cursor:default}
 .q-trv{font-size:30px;font-weight:800;text-align:center;padding:14px 6px 4px}
 .q-trs{font-size:12px;color:var(--mut);text-align:center;padding:0 6px 12px}
 .q-sheet textarea,.q-sheet input[type=date],.q-sheet input[type=number],.q-sheet input[type=time]{width:100%}
+
+/* Ajuste de textos y botones (v18) */
+html{-webkit-text-size-adjust:100%}
+body{overflow-wrap:break-word}
+h1{font-size:24px;line-height:1.2}
+h2{font-size:19px;line-height:1.25}
+h3{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:26px 0 2px;line-height:1.3}
+.q-sheet h3{font-size:18px;font-weight:700;letter-spacing:0;text-transform:none;color:inherit;margin:0 0 14px}
+.mut{line-height:1.45}
+button,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button{min-height:44px;padding:10px 16px;font-size:16px;font-weight:500;line-height:1.2;border-radius:10px;text-align:center}
+button:active:not(:disabled){filter:brightness(.94)}
+.pri{font-weight:600}
+.dng{color:#d6455d;border-color:color-mix(in srgb,#d6455d 45%,var(--line))}
+.tb,.dot,.q-sw,.plus,.q-trgb,.tbx,.q-chip,.q-add,.chips button,.gg button,.q-plus,.tm,#tbb,.cd1{min-height:0}
+.tbx{min-height:36px}.q-chip,.q-add,.chips button{min-height:40px}
+.q-thd button{width:36px;height:36px;min-height:0;border-radius:10px}
+.cd1{min-height:40px}
+.opt{justify-content:flex-start;min-height:48px;padding:12px 14px}
+.stack>button{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns>button{flex:1 1 140px;min-width:0}
+.btns.b3>button{flex-basis:90px;font-size:15px;padding-left:8px;padding-right:8px}
+input:where(:not([type=range],[type=checkbox],[type=radio],[type=file])),select,textarea{font-size:16px;line-height:1.3;border-radius:10px;min-height:44px;padding:10px 14px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 21px) 50%,calc(100% - 15px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+input[type=file]{padding:6px 8px;min-height:44px;font-size:14px}
+input[type=file]::file-selector-button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--fold);color:inherit;border-radius:8px;padding:6px 12px;margin-right:10px;cursor:pointer}
+label.mut{display:block;margin:16px 0 6px;font-size:14px}
+.fld{margin-top:16px}
+.fld>label{display:block;margin:0 0 6px}
+details>summary{padding:12px 0;font-weight:600;cursor:pointer}
+.stat{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;padding:12px 0}
+.stat>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.stat>b{flex:0 1 auto;max-width:100%;margin-left:auto;text-align:right;font-weight:600}
+.pgh{display:flex;align-items:center;gap:12px}
+.pgh h1{margin:0;min-width:0;overflow-wrap:anywhere}
+.pgh .bk{min-height:40px;padding:8px 14px;flex:none}
+body.mbar .pgh h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.head h1{font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.head button{min-height:40px;padding:8px 14px;flex:none}
+.head b{flex:none}
+nav button{min-height:46px;font-size:13.5px;font-weight:600;padding:8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px}
+.bar .row{flex-wrap:nowrap}
+.bar input{min-width:0}
+.bar button{white-space:nowrap;flex:none}
+.inst{margin-top:8px}
+#dw .di{font-size:16px;min-height:48px;justify-content:flex-start;border-radius:10px}
+#dw .di:last-child{color:#d6455d}
+.q-btn{min-height:46px;padding:10px 16px;font-size:15px;border-radius:12px}
+.q-row .q-btn{flex:1 1 auto}
+.q-top button:first-child{padding:10px 8px}
+.fbtn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:500;text-align:center;cursor:pointer}
+.fbtn:active{filter:brightness(.94)}
+nav{gap:4px;padding-left:6px;padding-right:6px}
+nav button{min-width:0;padding:8px 0;font-size:13px}
+.stack>h3{margin-top:26px}
 </style>
 </head>
 <body>
@@ -143,14 +216,30 @@ try{var raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}
 /* ---------- Nube: cuenta, sincronización y archivos (Supabase) e IA (Vercel) ---------- */
 var CK="sensei_auth_v1",CFG=null,SESS=null,SYNC={st:"",t:null,busy:false};
 try{SESS=JSON.parse(localStorage.getItem(CK)||"null");CFG=JSON.parse(localStorage.getItem(CK+"_cfg")||"null")}catch(e){}
+var CFGERR="";
+S.user=SESS?(SESS.email||S.user||"Cuenta"):null;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){S.ts=Date.now();persist();syncSoon()}
 function sessSave(){try{if(SESS)localStorage.setItem(CK,JSON.stringify(SESS));else localStorage.removeItem(CK)}catch(e){}}
 function setSess(j){var u=j.user||{};SESS={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in?j.expires_in*1000:36e5),uid:u.id||(SESS&&SESS.uid),email:u.email||(SESS&&SESS.email)};sessSave()}
 function cfgLoad(){
-  var ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},4000);
-  return fetch("/api/config",{cache:"no-store",signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(c){if(!c||!c.url||!c.key)throw 0;CFG={url:String(c.url).replace(/\/+$/,""),key:c.key,iaMax:+c.iaMax||40,nube:!!c.nube};try{localStorage.setItem(CK+"_cfg",JSON.stringify(CFG))}catch(e){}return CFG}).catch(function(){return CFG}).then(function(x){clearTimeout(tm);return x});
+  var ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},6000),NO={ok:false,st:0,j:{}};
+  function get(u){return fetch(u,{cache:"no-store",signal:ac?ac.signal:undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,st:r.status,j:j}})}).catch(function(){return NO})}
+  function valid(c){return !!(c&&c.url&&c.key&&/^https?:\/\//.test(c.url))}
+  return get("/api/config").then(function(a){
+    if(a.ok&&valid(a.j))return a.j;
+    return get("supabase-config.json").then(function(b){
+      if(b.ok&&valid(b.j))return b.j;
+      CFGERR=(a.j&&a.j.mensaje)||(a.st===0&&b.st===0?"No se pudo conectar con el servidor. Comprueba tu conexión.":"Falta la configuración de Supabase. En Vercel: variables SUPABASE_URL y SUPABASE_ANON_KEY. En GitHub Pages: rellena el archivo supabase-config.json.");
+      throw 0;
+    });
+  }).then(function(c){
+    CFG={url:String(c.url).replace(/\/+$/,""),key:c.key,iaMax:+c.iaMax||40,nube:!!c.nube};CFGERR="";
+    try{localStorage.setItem(CK+"_cfg",JSON.stringify(CFG))}catch(e){}
+    return CFG;
+  }).catch(function(){if(!CFGERR)CFGERR="No se pudo cargar la configuración.";return CFG}).then(function(x){clearTimeout(tm);return x});
 }
+function retryCfg(){cfgLoad().then(function(){go()})}
 function sbH(tok,extra){var h={apikey:CFG.key};if(tok)h.Authorization="Bearer "+tok;else if(/^eyJ/.test(CFG.key))h.Authorization="Bearer "+CFG.key;for(var k in extra)h[k]=extra[k];return h}
 function sbAuth(path,body,tok,method){return fetch(CFG.url+"/auth/v1/"+path,{method:method||"POST",headers:sbH(tok,{"Content-Type":"application/json"}),body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error_description||j.msg||j.message||j.error||"Error");return j})})}
 function authMsg(m){m=String(m||"");if(/invalid login/i.test(m))return "Correo o contraseña incorrectos.";if(/not confirmed/i.test(m))return "Confirma tu correo antes de entrar (mira el mensaje que te hemos enviado).";if(/already registered/i.test(m))return "Ese correo ya tiene cuenta. Inicia sesión.";if(/rate limit|too many/i.test(m))return "Demasiados intentos. Espera unos minutos.";if(/failed to fetch|network/i.test(m))return "Sin conexión.";return m||"No se pudo completar."}
@@ -165,7 +254,7 @@ function cloudAuth(){
   if(!e||!p){er.textContent="Escribe tu correo y tu contraseña.";return}
   er.textContent="Un momento…";
   cfgLoad().then(function(c){
-    if(!c)throw new Error("Sin conexión.");
+    if(!c)throw new Error(CFGERR||"Sin conexión.");
     return sbAuth("token?grant_type=password",{email:e,password:p}).then(function(j){
       setSess(j);S.user=SESS.email||e;persist();go();syncPull();
     });
@@ -181,7 +270,6 @@ function passSheet(){
     r.appendChild(qbtn("Cancelar","",qclose));sh.appendChild(r);sh.appendChild(er);
   });
 }
-function localStart(){S.user="Este dispositivo";save();go()}
 function cloudOut(){
   qsheet("Cerrar sesión",function(sh,done){
     sh.appendChild(qe("p","mut","Se borrarán de este dispositivo tus datos, las imágenes del juego y las notas de voz. Lo demás sigue guardado en la nube."));
@@ -299,8 +387,13 @@ function cuentaHTML(){
   return h;
 }
 function loginHTML(){
-  if(CFG)return '<div class="stack" style="padding-top:12vh"><h1>Sensei</h1><input id="em" type="email" placeholder="Correo" autocomplete="email" inputmode="email"><input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password"><div class="row"><button class="pri" onclick="cloudAuth()">Iniciar sesión</button><button onclick="localStart()">Usar sin cuenta</button></div><p id="aerr" class="mut"></p><p class="mut">Con cuenta, tus apuntes y preguntas se guardan en la nube, se sincronizan entre tus dispositivos y puedes generar preguntas con IA. Las cuentas las crea quien administra la app. Sin cuenta, todo se queda solo en este navegador.</p>'+instHTML()+'</div>';
-  return '<div class="stack" style="padding-top:12vh"><h1>Sensei</h1><input id="u" placeholder="Nombre de usuario" autocomplete="username"><input id="p" type="password" placeholder="Contraseña" autocomplete="current-password"><div class="row"><button class="pri" onclick="login()">Iniciar sesión</button><button onclick="login()">Registrarse</button></div>'+instHTML()+'<p class="mut">Prototipo: la cuenta se guarda solo en este navegador.</p></div>';
+  return '<div class="stack" style="padding-top:12vh"><h1>Sensei</h1>'+
+    '<input id="em" type="email" aria-label="Correo" placeholder="Correo" autocomplete="email" inputmode="email">'+
+    '<input id="pw" type="password" aria-label="Contraseña" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')cloudAuth()">'+
+    '<div class="btns"><button class="pri" onclick="cloudAuth()">Iniciar sesión</button></div>'+
+    '<p id="aerr" class="mut">'+(CFG?"":'No se puede conectar con la nube: '+esc(CFGERR||"cargando…"))+'</p>'+
+    (CFG?"":'<div class="btns"><button onclick="retryCfg()">Reintentar</button></div>')+
+    '<p class="mut">Las cuentas las crea quien administra la app.</p>'+instHTML()+'</div>';
 }
 addEventListener("online",function(){if(SESS)syncPull()});
 document.addEventListener("visibilitychange",function(){if(!SESS)return;if(document.hidden){flushTime(true);if((S.ts||0)>(S.syncedTs||0)){clearTimeout(SYNC.t);syncPush()}}else syncPull()});
@@ -342,7 +435,7 @@ function bars(vals,labs,unit){
 function streak(){var u=(S.use&&S.use.d)||{},n=0,d=new Date();if(!u[dkey(d)])d.setDate(d.getDate()-1);while(u[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function statsHTML(){
   flushTime(false);
-  var days=lastDays(7),st=S.st||{},ah=S.ah||{},subs=allSubs(),h='<div class="stack"><div class="row"><button onclick="V.view=null;go()">Volver</button><h1 style="margin:0">Estadísticas</h1></div>';
+  var days=lastDays(7),st=S.st||{},ah=S.ah||{},subs=allSubs(),h='<div class="stack"><div class="pgh"><button class="bk" onclick="V.view=null;go()">‹ Volver</button><h1>Estadísticas</h1></div>';
   var tod=st[dkey()]||{a:0,s:0,u:{}},wk=0,wkA=0,tot=0,totA=0;
   days.forEach(function(d){var x=st[d.k];if(x){wk+=x.s;wkA+=x.a}});Object.keys(st).forEach(function(k){tot+=st[k].s;totA+=st[k].a});
   h+='<h3>Tiempo de estudio</h3><div class="stat"><span>Hoy</span><b>'+fmtT(tod.s)+'</b></div><div class="stat"><span>Últimos 7 días</span><b>'+fmtT(wk)+'</b></div><div class="stat"><span>Total registrado</span><b>'+fmtT(tot)+'</b></div>';
@@ -363,20 +456,26 @@ function statsHTML(){
   return h+'</div>';
 }
 function cuentaPage(){
-  var ia=S.ia=S.ia||{n:8,nivel:"universitario"},h='<div class="stack"><div class="row"><button onclick="V.view=null;go()">Volver</button><h1 style="margin:0">Cuenta</h1></div>';
+  var ia=S.ia=S.ia||{n:8,nivel:"universitario"},h='<div class="stack"><div class="pgh"><button class="bk" onclick="V.view=null;go()">‹ Volver</button><h1>Cuenta</h1></div>';
   if(SESS){
     h+='<div class="stat"><span>'+esc(SESS.email||"Cuenta")+'</span><b id="syncst">'+syncTxt()+'</b></div>';
-    h+='<div class="row"><button class="pri" onclick="cloudOut()">Cerrar sesión</button><button onclick="passSheet()">Cambiar contraseña</button></div>';
-    h+='<div class="stat"><span>Imágenes del juego y notas de voz</span><b>'+(CFG&&CFG.nube?'En Digi Storage':'Solo este dispositivo')+'</b></div>';
-    h+='<h3>IA para crear preguntas</h3><div class="stat"><span>Generaciones de hoy</span><b id="iauso">…</b></div>';
-    h+='<label class="mut">Preguntas por generación</label><select onchange="S.ia.n=+this.value;save()">'+[5,8,10].map(function(n){return '<option value="'+n+'"'+(ia.n===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select>';
-    h+='<label class="mut">Nivel de dificultad</label><select onchange="S.ia.nivel=this.value;save()">'+[["basico","Básico: entender lo esencial"],["universitario","Universitario: aplicar y relacionar"],["avanzado","Avanzado: casos y razonamiento exigente"]].map(function(o){return '<option value="'+o[0]+'"'+(ia.nivel===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>';
-    h+='<p class="mut">La IA solo usa tus apuntes. El límite diario lo fija quien administra la app.</p>';
+    h+='<div class="btns"><button onclick="passSheet()">Cambiar contraseña</button></div>';
+    h+='<div class="stat"><span>Imágenes y notas de voz</span><b>'+(CFG&&CFG.nube?'En Digi Storage':'Solo en este dispositivo')+'</b></div>';
   }else{
     h+='<p class="mut">'+(S.user?'Estás usando la app sin cuenta: tus datos se guardan solo en este dispositivo y la IA no está disponible.':'')+'</p>';
-    h+='<div class="row"><button class="pri" onclick="S.user=null;save();go()">'+(CFG?'Iniciar sesión':'Salir')+'</button></div>';
+    h+='<div class="btns"><button class="pri" onclick="S.user=null;save();go()">'+(CFG?'Iniciar sesión':'Salir')+'</button></div>';
   }
   return h+instHTML()+'</div>';
+}
+function iaPage(){
+  var ia=S.ia=S.ia||{n:8,nivel:"universitario"},h='<div class="stack"><div class="pgh"><button class="bk" onclick="V.view=null;go()">‹ Volver</button><h1>IA para crear preguntas</h1></div>';
+  if(SESS){
+    h+='<div class="stat"><span>Generaciones de hoy</span><b id="iauso">…</b></div>';
+    h+='<div class="fld"><label class="mut">Preguntas por generación</label><select onchange="S.ia.n=+this.value;save()">'+[5,8,10].map(function(n){return '<option value="'+n+'"'+(ia.n===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select></div>';
+    h+='<div class="fld"><label class="mut">Nivel de dificultad</label><select onchange="S.ia.nivel=this.value;save()">'+[["basico","Básico: entender lo esencial"],["universitario","Universitario: aplicar y relacionar"],["avanzado","Avanzado: casos y razonamiento exigente"]].map(function(o){return '<option value="'+o[0]+'"'+(ia.nivel===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>';
+    h+='<p class="mut">La IA solo usa tus apuntes. El límite diario lo fija quien administra la app.</p>';
+  }else h+='<p class="mut">Inicia sesión para usar la IA.</p>';
+  return h+'</div>';
 }
 function iaUso(){
   var e=$("#iauso");if(!e||!SESS||!CFG)return;
@@ -400,19 +499,74 @@ function fromHash(){var p=location.hash.slice(1).split("-");V.view=null;V.folder
 function syncHash(){var h=hashOf();if(location.hash!==h&&!(h===""&&location.hash==="")){try{location.hash=h}catch(e){}}}
 window.addEventListener("hashchange",function(){var h=hashOf();if(location.hash!==h&&!(h===""&&location.hash==="")){fromHash();render()}});
 
+/* ---------- Menú lateral ---------- */
+function menuEl(){
+  var d=document.getElementById("dw");if(d)return d;
+  var tb=qe("div");tb.id="tb";
+  var b=qe("button");b.type="button";b.id="tbb";b.setAttribute("aria-label","Abrir menú");
+  b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  b.addEventListener("click",menuOpen);
+  var t=qe("span");t.id="tbt";tb.appendChild(b);tb.appendChild(t);document.body.appendChild(tb);
+  var v=qe("div");v.id="dwv";v.addEventListener("click",menuClose);document.body.appendChild(v);
+  d=qe("aside");d.id="dw";d.setAttribute("aria-label","Menú");d.setAttribute("aria-hidden","true");document.body.appendChild(d);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&menuIsOpen())menuClose()});
+  var x0=null,y0=0;
+  document.addEventListener("touchstart",function(e){var t=e.touches[0];x0=(t.clientX<20&&S.user&&!document.querySelector(".q-veil"))?t.clientX:null;y0=t.clientY},{passive:true});
+  document.addEventListener("touchend",function(e){if(x0===null)return;var t=e.changedTouches[0];if(t.clientX-x0>70&&Math.abs(t.clientY-y0)<50&&document.body.classList.contains("mbar"))menuOpen();x0=null},{passive:true});
+  return d;
+}
+function menuIsOpen(){var d=document.getElementById("dw");return !!d&&d.classList.contains("open")}
+function menuSync(){
+  var on=!!S.user&&!!SESS&&!(V.sub&&curS());
+  menuEl();
+  document.body.classList.toggle("mbar",on);
+  if(!on)menuClose();
+  var t=document.getElementById("tbt"),f=on&&!V.view?curF():null;
+  if(t)t.textContent=V.view==="stats"?"Estadísticas":V.view==="cuenta"?"Cuenta":V.view==="ia"?"IA":(f?f.name:"Sensei");
+}
+function menuOpen(){
+  var d=menuEl(),v=document.getElementById("dwv");
+  d.textContent="";
+  var h=qe("div","dh");h.appendChild(qe("b",null,S.studio||"Sensei"));h.appendChild(qe("span","mut",SESS?(SESS.email||"Cuenta"):"Sin cuenta"));d.appendChild(h);
+  var cur=V.view||(V.folder?"f":"i");
+  var it=[["Inicio","i",function(){V.view=null;V.folder=null;V.sub=null;V.qsub=false;V.card=null;go()}],
+          ["Estadísticas","stats",function(){V.view="stats";go()}],
+          ["Cuenta","cuenta",function(){V.view="cuenta";go()}]];
+  if(SESS)it.push(["IA","ia",function(){V.view="ia";go()}]);
+  if(!isStd())it.push(["Instalar app","",instalar]);
+  it.forEach(function(o){
+    var b=qe("button","di"+(o[1]&&o[1]===cur?" cur":""),o[0]);b.type="button";
+    if(o[1]&&o[1]===cur)b.setAttribute("aria-current","page");
+    b.addEventListener("click",function(){menuClose();o[2]()});d.appendChild(b);
+  });
+  d.appendChild(qe("div","dsp"));
+  var out=qe("button","di",SESS?"Cerrar sesión":"Salir");out.type="button";
+  out.addEventListener("click",function(){menuClose();if(SESS)cloudOut();else{S.user=null;save();go()}});
+  d.appendChild(out);
+  d.classList.add("open");v.classList.add("open");d.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  var f=d.querySelector(".di");if(f)f.focus();
+}
+function menuClose(){
+  var d=document.getElementById("dw"),v=document.getElementById("dwv");
+  if(!d||!d.classList.contains("open"))return;
+  d.classList.remove("open");v.classList.remove("open");d.setAttribute("aria-hidden","true");
+  document.body.style.overflow="";
+  var b=document.getElementById("tbb");if(b&&document.body.classList.contains("mbar"))b.focus();
+}
 function render(){
   var a=$("#app");
-  if(!S.user){a.innerHTML=loginHTML();return}
-  if(V.view){a.innerHTML=V.view==="stats"?statsHTML():cuentaPage();if(V.view==="cuenta")iaUso();return}
+  menuSync();
+  if(!S.user||!SESS){a.innerHTML=loginHTML();return}
+  if(V.view){a.innerHTML=V.view==="stats"?statsHTML():V.view==="ia"?iaPage():cuentaPage();if(V.view==="ia")iaUso();return}
   document.documentElement.style.setProperty("--ac","#80CBC4");
   syncHash();if(V.sub&&curS()){renderSub(a);return}
   var f=curF();
   document.documentElement.style.setProperty("--ac","#80CBC4");
   if(f){renderFolder(a,f);return}
-  var h='<div class="row" style="justify-content:space-between"><input id="studio" value="'+esc(S.studio)+'" style="font-size:24px;font-weight:600;border-color:transparent;background:transparent;padding-left:0" onchange="S.studio=this.value;save()" aria-label="Nombre del estudio"><button onclick="'+(SESS?"cloudOut()":"S.user=null;save();go()")+'">'+(SESS?"Cerrar sesión":"Salir")+'</button></div>';
+  var h='<div class="row" style="justify-content:space-between"><input id="studio" value="'+esc(S.studio)+'" style="font-size:24px;font-weight:600;border-color:transparent;background:transparent;padding-left:0" onchange="S.studio=this.value;save()" aria-label="Nombre del estudio"></div>';
   if(!S.folders.length)h+='<p class="mut">Aún no hay carpetas. Crea la primera abajo, por ejemplo “Primer curso”.</p>';
   h+='<div class="grid">';S.folders.forEach(function(f){if(V.ui.ren===f.id){h+='<div class="tile"><input id="rn" data-id="'+f.id+'" value="'+esc(f.name)+'" onblur="rename(this.dataset.id,this.value)" onkeydown="if(event.keyCode==13)this.blur()"></div>';return}h+='<button class="tile" data-id="'+f.id+'" onpointerdown="hold(this.dataset.id)" onpointerup="rel()" onpointerleave="rel()" onpointercancel="rel()" oncontextmenu="return false" onclick="if(HF){HF=false;return}V.folder=\''+f.id+'\';go()"><span>'+esc(f.name)+'</span></button>'});h+='</div>';
-  h+=instHTML()+cuentaHTML();
   h+='<div class="bar"><div class="row"><input id="nf" placeholder="Nueva carpeta" style="flex:1"><button class="pri" onclick="addFolder()">Crear carpeta</button></div></div>';
   a.innerHTML=h;
 }
@@ -435,7 +589,6 @@ function instalar(){
     var r=qe("div","q-row");r.appendChild(qbtn("Entendido","pri",done));sh.appendChild(r);
   });
 }
-function login(){var u=$("#u").value.trim();if(!u){$("#u").focus();return}S.user=u;save();go()}
 function addFolder(){var n=$("#nf").value.trim();if(!n)return;S.folders.push({id:uid(),name:n,subjects:[]});save();go()}
 var QD=["L","M","X","J","V"];
 function qe(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -466,8 +619,8 @@ function qEnsure(f){
   if(!f.qs.some(function(q){return q.id===f.qsel}))f.qsel=f.qs.length?f.qs[0].id:undefined;
 }
 function qCur(f){return f.qs.find(function(x){return x.id===f.qsel})||f.qs[0]}
-function qMsg(f,q){
-  var dt=new Date(),d=dt.getDay()-1,cap=function(s){return s.charAt(0).toUpperCase()+s.slice(1)};
+function qMsg(f,q,dt0){
+  var dt=dt0||new Date(),d=dt.getDay()-1,cap=function(s){return s.charAt(0).toUpperCase()+s.slice(1)};
   var W=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],M=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   var head=cap(W[dt.getDay()])+" "+dt.getDate()+" "+cap(M[dt.getMonth()]);
   var k=dk(dt.getFullYear(),dt.getMonth(),dt.getDate()),ho=calHol(k),ex=[],body;
@@ -687,7 +840,7 @@ function trCard(t,q){
 /* ---------- Pantalla de cuatrimestre ---------- */
 function renderQSubs(a,f,q){
   a.textContent="";
-  var top=qe("div","q-top"),vb=qe("button",null,"Volver");vb.type="button";vb.style.justifySelf="start";vb.addEventListener("click",function(){V.qsub=false;go()});
+  var top=qe("div","q-top"),vb=qe("button",null,"‹ Volver");vb.type="button";vb.style.justifySelf="start";vb.addEventListener("click",function(){V.qsub=false;go()});
   top.appendChild(vb);a.appendChild(top);
   var qt=qe("div","q-t",q.n);qpress(qt,null,function(){qEditQ(f,q)});a.appendChild(qt);
   a.appendChild(qe("div","q-h2","Asignaturas"));
@@ -701,7 +854,7 @@ function renderQSubs(a,f,q){
 }
 function renderFolder(a,f){
   qEnsure(f);var q=qCur(f);if(V.qsub&&q){renderQSubs(a,f,q);return}V.qsub=false;a.textContent="";
-  var top=qe("div","q-top"),vb=qe("button",null,"Volver"),pl=qe("button","q-plus","+"),ni=qe("input");
+  var top=qe("div","q-top"),vb=qe("button",null,"‹ Volver"),pl=qe("button","q-plus","+"),ni=qe("input");
   vb.type="button";vb.style.justifySelf="start";vb.addEventListener("click",function(){V.folder=null;V.qsub=false;go()});
   pl.type="button";pl.setAttribute("aria-label","Añadir cuatrimestre");pl.addEventListener("click",function(){qNew(f)});
   ni.value=f.name;ni.setAttribute("aria-label","Nombre de la carpeta");ni.addEventListener("change",function(){f.name=ni.value.trim()||f.name;save()});
@@ -777,7 +930,7 @@ function allSubs(){var r=[];S.folders.forEach(function(f){r=r.concat(f.subjects)
 
 function renderSub(a){
   var s=curS();document.documentElement.style.setProperty("--ac",s.color);
-  var ex=exam(s),h='<div class="head"><button onclick="V.sub=null;go()">Volver</button><h1>'+esc(s.name)+'</h1>'+(V.mod==="archive"?'<label class="plus" aria-label="Añadir archivos">+<input type="file" multiple accept=".pdf,.docx,.txt,.md,application/pdf,text/plain" hidden onchange="addFiles(this)"></label>':'')+'<span style="flex:1"></span>'+(ex?'<span class="cd">'+ex+'</span>':'')+'<b>'+pct(s)+'%</b></div><div id="mod">'+modHTML(s)+'</div><nav>';
+  var ex=exam(s),h='<div class="head"><button onclick="V.sub=null;go()">‹ Volver</button><h1>'+esc(s.name)+'</h1>'+(V.mod==="archive"?'<label class="plus" aria-label="Añadir archivos">+<input type="file" multiple accept=".pdf,.docx,.txt,.md,application/pdf,text/plain" hidden onchange="addFiles(this)"></label>':'')+'<span style="flex:1"></span>'+(ex?'<span class="cd">'+ex+'</span>':'')+'<b>'+pct(s)+'%</b></div><div id="mod">'+modHTML(s)+'</div><nav>';
   [["archive","Archive"],["test","Test"],["flash","Flash"],["game","Game"],["schedule","Schedule"]].forEach(function(m){h+='<button class="'+(V.mod===m[0]?'cur':'')+'" data-m="'+m[0]+'" onclick="V.mod=this.dataset.m;V.card=null;V.pick=null;go()">'+m[1]+'</button>'});
   a.innerHTML=h+'</nav>';
   if(V.mod==="archive")paintRead(s);
@@ -785,7 +938,7 @@ function renderSub(a){
 function modHTML(s){var m=V.mod;if(m==="archive")return archHTML(s);if(m==="flash")return flashHTML(s);if(m==="test")return testHTML(s);if(m==="schedule")return schedHTML(s);if(m==="game")return gameHTML(s);return '<div class="stack"><p class="mut">Próximamente.</p></div>'}
 
 function rcss(){var r=S.read,d=r.theme==="oscuro";return "font-family:"+(FONTS[r.font]||FONTS.Bookerly)+";font-size:"+r.size+"px;line-height:"+r.lh+";font-weight:"+r.wt+";letter-spacing:"+r.ls+"px;max-width:"+r.w+"px;padding:"+(r.view==="Vista cansada"?28:14)+"px;background:"+(d?"#1b1b1e":"#fff")+";color:"+(d?"#e8e8ea":"#1d1d1f")+";border:1px solid var(--line);border-radius:8px;width:100%;margin:0 auto;display:block"}
-function applyRead(){["read","paste"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.cssText=rcss()+(i==="paste"?";min-height:58vh":"")})}
+function applyRead(){["read","paste"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.cssText=rcss()+(i==="paste"?";min-height:40vh":"")})}
 function rng(l,k,mn,mx,st){return '<label class="mut">'+l+': <span>'+S.read[k]+'</span><input type="range" data-k="'+k+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+S.read[k]+'" oninput="S.read[this.dataset.k]=+this.value;this.previousSibling.textContent=this.value;save();applyRead()"></label>'}
 function setView(v){Object.assign(S.read,VIEWS[v]);S.read.view=v;save();go()}
 function setHTML(){var r=S.read,h='<details'+(V.ui.so?' open':'')+' ontoggle="V.ui.so=this.open"><summary>Ajustes de lectura</summary><div class="stack" style="margin-top:10px"><div class="row">';
@@ -794,7 +947,7 @@ function setHTML(){var r=S.read,h='<details'+(V.ui.so?' open':'')+' ontoggle="V.
 var LEG='<div class="legend"><span><i class="m-amarillo"></i>Importante</span><span><i class="m-rojo"></i>Sale en examen</span><span><i class="m-azul"></i>Repasar</span><span><i class="m-verde"></i>Dominado</span></div>';
 function archHTML(s){
   var h='<div class="stack">'+setHTML()+LEG;
-  if(!s.text||V.ui.ed)h+=(s.text?'':hint("arch","Pega tus apuntes o sube un PDF, un Word (.docx) o un texto. Todo lo que añadas se usa en Test y Flash; subrayar es opcional."))+'<textarea id="paste" placeholder="Pega aquí tus apuntes">'+esc(s.text)+'</textarea><div class="row"><button class="pri" onclick="setText()">Guardar apuntes</button><input type="file" accept=".pdf,.docx,.txt,.md,application/pdf,text/plain" onchange="fileIn(this)" style="width:auto"></div>';
+  if(!s.text||V.ui.ed)h+=(s.text?'':hint("arch","Pega tus apuntes o sube un PDF, un Word (.docx) o un texto. Todo lo que añadas se usa en Test y Flash; subrayar es opcional."))+'<textarea id="paste" placeholder="Pega aquí tus apuntes">'+esc(s.text)+'</textarea><div class="btns"><button class="pri" onclick="setText()">Guardar apuntes</button></div><label class="fbtn">Subir PDF, Word o texto<input type="file" accept=".pdf,.docx,.txt,.md,application/pdf,text/plain" onchange="fileIn(this)" hidden></label>';
   else h+=hint("hl","Mantén pulsada una palabra o frase para subrayarla o añadir una nota.")+'<div id="read"></div><div id="notes"></div><button onclick="V.ui.ed=true;go()">Editar texto</button>';
   h+=flHTML(s);
   if(V.ui.nn)h+='<div class="sheet"><textarea id="nt" rows="3" placeholder="Nota"></textarea><div class="row"><button class="pri" onclick="addNote()">Guardar nota</button><button onclick="V.ui.nn=false;go()">Cancelar</button></div></div>';
@@ -1038,7 +1191,7 @@ function tqSheet(){
 function testHTML(s){
   var g=tqG(),all=tqI(s),hasText=(s.text||"").trim().length>=80;
   s.tst=s.tst||{ok:0,ko:0};
-  var h='<div class="stack">',gen=function(label){if(!hasText)return '';if(SESS&&CFG)return '<div class="row"><button '+(all.length?'':'class="pri" ')+'onclick="tqIA()"'+(V.ui.ia?' disabled':'')+'>'+(V.ui.ia?'Generando…':(all.length?'Generar más con IA':'Generar con IA'))+'</button><button onclick="tqSheet()">Con mi IA (copiar y pegar)</button></div>';return '<button '+(all.length?'':'class="pri" ')+'onclick="tqSheet()">'+label+'</button>'};
+  var h='<div class="stack">',gen=function(label){if(!hasText)return '';if(SESS&&CFG)return '<div class="btns"><button '+(all.length?'':'class="pri" ')+'onclick="tqIA()"'+(V.ui.ia?' disabled':'')+'>'+(V.ui.ia?'Generando…':(all.length?'Generar más con IA':'Generar con IA'))+'</button><button onclick="tqSheet()">Con mi IA (copiar y pegar)</button></div>';return '<button '+(all.length?'':'class="pri" ')+'onclick="tqSheet()">'+label+'</button>'};
   if(!all.length){
     h+='<p class="mut">'+(hasText?'Genera preguntas con la IA de tu dispositivo (Copilot o Gemini) a partir de tus apuntes.':'Añade apuntes en Archive para generar preguntas.')+'</p>'+gen("Generar preguntas");
     return h+'</div>';
@@ -1239,17 +1392,19 @@ function gameHTML(s){
     return h+'<div class="row"><button onclick="gExit()">Salir</button></div><p class="mut">'+(isFinite(nx)?'Nada pendiente ahora. Próximo repaso en '+gWhen(nx-Date.now())+'.':'No hay imágenes de este tipo.')+'</p>'+(isFinite(nx)?'<button onclick="gPrac()">Practicar igualmente</button>':'')+'</div>';
   }
   var ci=gDueL(s,"id").length,cl=gDueL(s,"loc").length,ca=gDueL(s,"all").length,tot=gI(s).length;
-  h+='<div class="row">'+[["id","Identificar",ci],["loc","Ubicar",cl],["all","Todo",ca]].map(function(o){return '<button class="pri" '+(o[2]?'':'disabled ')+'onclick="gStart(\''+o[0]+'\')">'+o[1]+' ('+o[2]+')</button>'}).join("")+'</div>';
+  h+='<div class="btns b3">'+[["id","Identificar",ci],["loc","Ubicar",cl],["all","Todo",ca]].map(function(o){return '<button class="pri" '+(o[2]?'':'disabled ')+'onclick="gStart(\''+o[0]+'\')">'+o[1]+' ('+o[2]+')</button>'}).join("")+'</div>';
   if(tot&&!ca){var nx2=gI(s).reduce(function(m,i){return Math.min(m,i.due||0)},Infinity);h+='<p class="mut">Nada pendiente ahora. Próximo repaso en '+gWhen(nx2-Date.now())+'.</p>'}
   h+='<div class="stat"><span>Aciertos</span><b>'+st.ok+'</b></div><div class="stat"><span>Errores</span><b>'+st.ko+'</b></div>'+tmRows(s,"gall",st.db);
-  h+='<div class="row"><button onclick="gAddStart(\'id\')">+ Imagen para identificar</button><button onclick="gAddStart(\'loc\')">+ Mapa para ubicar</button></div>';
+  h+='<div class="btns"><button onclick="gAddStart(\'id\')">+ Imagen para identificar</button><button onclick="gAddStart(\'loc\')">+ Mapa para ubicar</button></div>';
   if(g.warn)h+='<p class="mut">'+esc(g.warn)+'</p>';
   if(tot){h+='<details'+(V.ui.gc?' open':'')+' ontoggle="V.ui.gc=this.open"><summary>Colección ('+tot+')</summary>';gI(s).forEach(function(i){h+='<div class="gr"><img alt="" src="'+s.gim[i.im]+'"><span>'+esc(i.name)+(i.k==="loc"?' · mapa':'')+'</span><button data-id="'+i.id+'" aria-label="Eliminar" onclick="gDel(this.dataset.id)">×</button></div>'});h+='</details>'}
   return h+'</div>';
 }
 /* ---------- Conexión con el bot de Telegram (la app envía una copia de lo necesario para avisar) ---------- */
-function botData(){
-  var out={v:1,enviado:new Date().toISOString(),aviso_diario:{activo:!!S.tgd.on,hora:S.tgd.t},aviso_examen:{dia_semana:+S.nd||1,hora:S.nh||"08:00"},calendario:null,horario:[],examenes:[],transporte:[]};
+function botData(probar){
+  var out={v:2,enviado:new Date().toISOString(),aviso_diario:{activo:!!S.tgd.on,hora:S.tgd.t},aviso_examen:{dia_semana:+S.nd||1,hora:S.nh||"08:00"},calendario:null,horario:[],examenes:[],transporte:[]};
+  if(probar)out.probar=true;
+  try{out.diarios=botDiarios();out.avisos=botAvisos()}catch(e){out.diarios={};out.avisos=[]}
   var C=calAct();if(C)out.calendario={nombre:C.n,festivos:C.hol,clases:C.per};
   S.folders.forEach(function(f){
     (f.qs||[]).forEach(function(q){
@@ -1263,18 +1418,35 @@ function botData(){
   (S.tr||[]).forEach(function(t){if(t.rd)out.transporte.push({nombre:t.n,dia_renovar:t.rd,antelacion_dias:t.ad===undefined?10:t.ad,hora:t.at||"09:00"})});
   return out;
 }
+function botDiarios(){
+  var out={},fs=S.folders.filter(function(f){var q=f.qs&&f.qs.length?qCur(f):null;return q&&Object.keys(q.cells||{}).length});
+  for(var i=0;i<21;i++){
+    var dt=new Date();dt.setHours(12,0,0,0);dt.setDate(dt.getDate()+i);
+    var k=dk(dt.getFullYear(),dt.getMonth(),dt.getDate()),ms=fs.map(function(f){return qMsg(f,qCur(f),dt)}).filter(Boolean);
+    out[k]=ms.length?ms.join("\n\n"):null;
+  }
+  return out;
+}
+function botAvisos(){
+  var out=[],q=null;
+  S.folders.some(function(f){if(f.qs&&f.qs.length){q=qCur(f);return true}});
+  (S.tr||[]).forEach(function(t){try{var v=trAviso(t,q);if(v)out.push({id:String(t.id||t.n),fecha:v.k,hora:v.t,texto:v.m})}catch(e){}});
+  return out;
+}
 function botStatus(){
   var B=S.bot;if(!B.url||!B.key)return "Sin configurar";
   if(B.err)return "Error: "+B.err;
-  return B.last?"Último envío: "+new Date(B.last).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"}):"Configurado, aún sin enviar";
+  return B.last?"Último envío: "+new Date(B.last).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})+(B.info?" · "+B.info:""):"Configurado, aún sin enviar";
 }
-function botSend(cb){
+function botSend(cb,probar){
   var B=S.bot;
   if(!B.url||!B.key){if(cb)cb();return}
   if(!/^https:\/\//i.test(B.url)){B.err="la dirección debe empezar por https://";botRaw();if(cb)cb();return}
-  fetch(B.url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+B.key},body:JSON.stringify(botData())})
-   .then(function(r){if(!r.ok)throw new Error("respuesta "+r.status);B.last=Date.now();B.err=""})
-   .catch(function(e){B.err=/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message))?"no se pudo conectar (este visor puede bloquear el envío; funciona en la versión instalada)":String(e&&e.message||e)})
+  fetch(B.url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+B.key},body:JSON.stringify(botData(probar))})
+   .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+     if(!r.ok)throw new Error(j.mensaje||(r.status===404?"no existe esa dirección (debe acabar en /api/bot)":r.status===401?"la clave no coincide con BOT_KEY":"respuesta "+r.status));
+     B.last=Date.now();B.err="";B.info=probar?(j.telegram||""):""})})
+   .catch(function(e){B.err=/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message))?"no se pudo conectar con el servicio: revisa la dirección y que esté desplegado en Vercel":String(e&&e.message||e)})
    .then(function(){botRaw();if(cb)cb();if(V.folder&&!V.sub&&!V.qsub&&!document.querySelector(".q-veil"))go()});
 }
 var botRaw=save,botT=null;
@@ -1282,7 +1454,7 @@ function botSched(){var B=S.bot;if(!B||!B.auto||!B.url||!B.key)return;clearTimeo
 save=function(){botRaw();botSched()};
 function botSheet(){
   qsheet("Bot de Telegram",function(sh,done){
-    var B=S.bot,u=qin(B.url||""),k=qin(B.key||"");u.placeholder="https://…";k.type="password";k.placeholder="Clave del bot";k.autocomplete="off";
+    var B=S.bot,u=qin(B.url||""),k=qin(B.key||"");u.placeholder="https://tu-proyecto.vercel.app/api/bot";k.type="password";k.placeholder="Clave del bot";k.autocomplete="off";
     qLab(sh,"Dirección del servicio",u);qLab(sh,"Clave",k);
     sh.appendChild(qe("p","mut","El token de Telegram no se pone aquí: se queda en el servidor del bot."));
     var au=qbtn(B.auto?"Envío automático al guardar: sí":"Envío automático al guardar: no","",function(){B.auto=!B.auto;au.textContent=B.auto?"Envío automático al guardar: sí":"Envío automático al guardar: no"});
@@ -1291,7 +1463,7 @@ function botSheet(){
     var apply=function(){B.url=u.value.trim();B.key=k.value.trim()};
     var r1=qe("div","q-row");
     r1.appendChild(qbtn("Guardar","pri",function(){apply();B.err="";done()}));
-    r1.appendChild(qbtn("Enviar al bot ahora","",function(){apply();B.err="";st.textContent="Enviando…";botSend(function(){st.textContent=botStatus()})}));
+    r1.appendChild(qbtn("Enviar al bot ahora","",function(){apply();B.err="";st.textContent="Enviando…";botSend(function(){st.textContent=botStatus()},true)}));
     r1.appendChild(qbtn("Ver lo que se envía","",function(){pv.textContent=JSON.stringify(botData(),null,1);pv.style.display=pv.style.display==="none"?"block":"none"}));
     sh.appendChild(r1);sh.appendChild(st);sh.appendChild(pv);
   });
@@ -1301,7 +1473,7 @@ document.addEventListener("selectionchange",function(){var po=$("#po"),t=(V.mod=
 fromHash();
 (function(){
   var boot=cfgLoad();
-  if(S.user){render();boot.then(function(){if(SESS)syncPull().then(hydrate);var ae=document.activeElement;if(!V.sub&&!V.view&&!document.querySelector(".q-veil")&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))go()})}
+  if(S.user&&SESS){render();boot.then(function(){if(SESS)syncPull().then(hydrate);var ae=document.activeElement;if(!V.sub&&!V.view&&!document.querySelector(".q-veil")&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))go()})}
   else Promise.race([boot,new Promise(function(r){setTimeout(r,2500)})]).then(function(){render()});
 })();
 </script>

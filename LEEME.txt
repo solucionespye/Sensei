@@ -1,11 +1,13 @@
-SENSEI v10 (PWA + Vercel + Supabase + Gemini)
+SENSEI v18 (PWA + Vercel + Supabase + Gemini)
 
 CONTENIDO
 - index.html, sw.js, manifest.webmanifest, iconos: la app.
 - api/config.js: da a la app los datos públicos de Supabase.
 - api/generar-test.js: genera preguntas con Gemini (gratis) para quien ha iniciado sesión.
 - api/nube.js: guarda y recupera en Digi Storage (WebDAV) las imágenes del juego y las notas de voz.
+- api/bot.js: servicio del bot de Telegram (recibe la copia que manda la app y envía los avisos).
 - api/_util.js: utilidades de las funciones.
+- supabase-config.json: solo para probar en GitHub Pages (sin Vercel). Rellena "url" (Project URL) y "key" (clave anon/publishable, NUNCA la service_role) de Supabase > Project Settings > API. Con Vercel no hace falta.
 - vercel.json: tiempo máximo de las funciones y caché del service worker.
 - supabase.sql: ejecutar una vez en Supabase > SQL Editor.
 
@@ -16,7 +18,8 @@ PASOS RESUMIDOS (la guía completa está en guia-instalacion-sensei.zip)
    Para Digi Storage: DIGI_WEBDAV_URL, DIGI_USER y DIGI_PASS (contraseña de aplicación) y, opcional, DIGI_CARPETA (por defecto Sensei). Después, Redeploy.
 
 QUÉ INCLUYE LA APP
-- Inicio de sesión con correo y contraseña (cuentas creadas por ti en Supabase). Botón de cerrar sesión (o Salir, si usas la app sin cuenta) arriba en el inicio, abajo en el inicio y en Cuenta. Cambiar contraseña en Cuenta.
+- Menú lateral (botón ☰ arriba a la izquierda o deslizar desde el borde izquierdo): Inicio, Estadísticas, Cuenta, IA, Instalar app y Cerrar sesión.
+- Inicio de sesión obligatorio con correo y contraseña (cuentas creadas por ti en Supabase). Ya no hay modo "sin cuenta"; si falla /api/config, la pantalla de entrada muestra el motivo. Botón de cerrar sesión (o Salir, si usas la app sin cuenta) arriba en el inicio, abajo en el inicio y en Cuenta. Cambiar contraseña en Cuenta.
 - Sincronización entre dispositivos. Las imágenes del juego y las notas de voz se guardan en tu Digi Storage (carpeta Sensei, una subcarpeta por usuario) y se recuperan en los demás dispositivos. Sin las variables de Digi, se quedan solo en cada dispositivo.
 - Subida de PDF, DOCX, TXT y MD: se extrae el texto y se guarda. Si hay sesión y el original pesa 20 MB o menos, también se guarda en Supabase Storage.
 - Test con IA: botón "Generar con IA" (5, 8 o 10 preguntas; nivel básico, universitario o avanzado, en Cuenta). La opción de copiar y pegar sigue disponible.
@@ -25,7 +28,7 @@ QUÉ INCLUYE LA APP
 - Botón "Instalar app".
 
 AL ACTUALIZAR
-Cambia el número de versión en sw.js (sensei-v10 -> sensei-v11) para que los móviles recojan los cambios.
+Cambia el número de versión en sw.js (sensei-v18 -> sensei-v19) para que los móviles recojan los cambios.
 
 LIMITACIONES CONOCIDAS
 - Cada archivo de Digi pesa como máximo unos 3 MB. Una nota de voz más larga se queda solo en el dispositivo.
@@ -33,3 +36,15 @@ LIMITACIONES CONOCIDAS
 - Si usas la app a la vez en dos dispositivos, gana lo último guardado; si hay cambios en los dos lados, la app pregunta cuál conservar.
 - Los PDF escaneados (solo imágenes) no tienen texto que extraer.
 - Los límites de la API gratuita de Gemini y el nombre de sus modelos pueden cambiar: revísalos en Google AI Studio.
+
+BOT DE TELEGRAM (necesita Vercel)
+1. Telegram: habla con @BotFather, crea un bot (/newbot) y copia el token. Escribe cualquier mensaje a tu bot y abre
+   https://api.telegram.org/bot<TOKEN>/getUpdates para ver tu chat id (campo "chat":{"id":...}).
+2. Supabase > SQL Editor: ejecuta de nuevo supabase.sql (crea la tabla bot_datos; es seguro repetirlo).
+3. Vercel > Settings > Environment Variables: BOT_KEY (una clave larga inventada por ti), TELEGRAM_TOKEN y TELEGRAM_CHAT_ID. Después, Redeploy.
+4. En la app: Bot de Telegram > Dirección = https://TU-PROYECTO.vercel.app/api/bot y Clave = la misma BOT_KEY > Guardar > "Enviar al bot ahora". Debe llegarte un mensaje de prueba.
+5. Programador (gratis): en cron-job.org crea una tarea cada 5 minutos que haga GET a esa misma dirección con la cabecera
+   Authorization: Bearer TU_BOT_KEY. Cada vez que se ejecuta, el servicio envía lo que toque a esa hora (hora de Madrid) y no repite avisos.
+Avisos: horario del día (a la hora del aviso diario, no se envía en festivos), renovación de transporte (a su hora) y exámenes
+(el día del aviso semanal, los de los próximos 14 días; el resto de días, solo los de la última semana).
+La app prepara los mensajes de los próximos 21 días: ábrela al menos una vez cada tres semanas para que el bot no se quede sin datos.
